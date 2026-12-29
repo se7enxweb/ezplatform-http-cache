@@ -10,6 +10,7 @@ on:
 jobs:
   cs_fix:
     name: Run code style check
+    if: github.repository_owner == 'ibexa'
     runs-on: "ubuntu-20.04"
     strategy:
       matrix:
@@ -35,6 +36,7 @@ jobs:
 
   tests:
     name: Tests
+    if: github.repository_owner == 'ibexa'
     runs-on: "ubuntu-20.04"
     timeout-minutes: 10
 
@@ -74,4 +76,5 @@ jobs:
 
   integration-tests:
       name: "REST integration tests"
+      if: github.repository_owner == 'ibexa'
       uses: ezsystems/ezplatform-rest/.github/workflows/integration-tests-callable.yaml@1.3
