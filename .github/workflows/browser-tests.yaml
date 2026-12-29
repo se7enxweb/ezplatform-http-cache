@@ -10,6 +10,7 @@ on:
 jobs:
     symfony-cache:
         name: "Symfony Cache integration tests"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -21,6 +22,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish6:
         name: "Varnish 6 integration tests"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -32,6 +34,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish7:
         name: "Varnish 7 integration tests"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -43,6 +46,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish6-translation-aware:
         name: "Varnish integration tests (translation-aware)"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -55,6 +59,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish7-translation-aware:
         name: "Varnish 7 integration tests (translation-aware)"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -67,6 +72,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish6-token:
         name: "Varnish 6 integration tests with invalidate token"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
@@ -79,6 +85,7 @@ jobs:
             SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
     varnish7-token:
         name: "Varnish 7 integration tests with invalidate token"
+        if: github.repository_owner == 'ibexa'
         uses: ibexa/gh-workflows/.github/workflows/browser-tests.yml@main
         with:
             project-edition: 'oss'
