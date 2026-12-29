@@ -43,4 +43,7 @@ jobs:
           composer dump-autoload --no-plugins --no-scripts
       - name: PHPUnit
         working-directory: project
+        env:
+          # The deprecation messages come from the 3.3 core on PHP 8.4, not from this package; phpunit.xml has the same setting
+          SYMFONY_DEPRECATIONS_HELPER: disabled=1
         run: phpunit --no-configuration --bootstrap vendor/autoload.php vendor/se7enxweb/ezplatform-http-cache/tests
