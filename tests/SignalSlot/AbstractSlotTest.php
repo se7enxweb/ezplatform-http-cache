@@ -21,7 +21,7 @@ abstract class AbstractSlotTest extends TestCase
     /** @var \eZ\Publish\Core\SignalSlot\Signal */
     private $signal;
 
-    public function setUp()
+    public function setUp(): void
     {
         $this->purgeClientMock = $this->createMock(PurgeClientInterface::class);
         $this->slot = $this->createSlot();

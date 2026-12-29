@@ -18,13 +18,13 @@ class TagAwareStoreTest extends TestCase
      */
     private $store;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->store = new TagAwareStore(__DIR__);
     }
 
-    protected function tearDown()
+    protected function tearDown(): void
     {
         array_map('unlink', glob(__DIR__ . '/*.purging'));
         parent::tearDown();

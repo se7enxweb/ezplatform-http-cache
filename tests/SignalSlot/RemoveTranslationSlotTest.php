@@ -20,7 +20,7 @@ class RemoveTranslationSlotTest extends AbstractPublishSlotTest
     /**
      * Check if required signal exists due to BC.
      */
-    public static function setUpBeforeClass()
+    public static function setUpBeforeClass(): void
     {
         if (!class_exists(RemoveTranslationSignal::class)) {
             self::markTestSkipped('RemoveTranslationSignal does not exist');

@@ -6,15 +6,22 @@
  */
 namespace EzSystems\PlatformHttpCacheBundle\Tests\ContextProvider;
 
+use eZ\Publish\API\Repository\LocationService;
 use eZ\Publish\API\Repository\RoleService;
+use eZ\Publish\API\Repository\Values\Content\ContentInfo;
+use eZ\Publish\API\Repository\Values\User\Limitation;
 use eZ\Publish\API\Repository\Values\User\Limitation\RoleLimitation;
-use eZ\Publish\API\Repository\Values\User\Role;
+use eZ\Publish\API\Repository\Values\User\Limitation\SubtreeLimitation;
 use eZ\Publish\API\Repository\Values\User\User as APIUser;
 use eZ\Publish\API\Repository\Values\User\UserReference;
-use eZ\Publish\Core\Repository\Repository;
 use eZ\Publish\Core\Repository\Helper\LimitationService;
 use eZ\Publish\Core\Repository\Helper\RoleDomainMapper;
 use eZ\Publish\Core\Repository\Permission\PermissionResolver;
+use eZ\Publish\Core\Repository\Repository;
+use eZ\Publish\Core\Repository\Values\Content\Location;
+use eZ\Publish\Core\Repository\Values\Content\VersionInfo;
+use eZ\Publish\Core\Repository\Values\User\Policy;
+use eZ\Publish\Core\Repository\Values\User\Role as RoleValue;
 use eZ\Publish\Core\Repository\Values\User\UserRoleAssignment;
 use eZ\Publish\SPI\Persistence\User\Handler as SPIUserHandler;
 use EzSystems\PlatformHttpCacheBundle\ContextProvider\RoleIdentify;
@@ -36,13 +43,13 @@ class RoleIdentifyTest extends TestCase
      */
     private $roleServiceMock;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->repositoryMock = $this
             ->getMockBuilder(Repository::class)
             ->disableOriginalConstructor()
-            ->setMethods(['getRoleService', 'getCurrentUser', 'getPermissionResolver'])
+            ->setMethods(['getRoleService', 'getLocationService', 'getCurrentUser', 'getPermissionResolver'])
             ->getMock();
 
         $this->roleServiceMock = $this->createMock(RoleService::class);
@@ -136,6 +143,88 @@ class RoleIdentifyTest extends TestCase
         );
     }
 
+    public function policies()
+    {
+        return [
+            'section' => [[['content', 'read', ['Section']]], false],
+            'owner' => [[['content', 'read', ['Owner']]], true],
+            'group' => [[['content', 'read', ['Section', 'Group']]], true],
+            'owner of embedded content' => [[['content', 'read', ['Section']], ['content', 'view_embed', ['Owner']]], true],
+            'owner, for editing only' => [[['content', 'edit', ['Owner']]], false],
+            'owner beside unlimited' => [[['content', 'read', ['Owner']], ['content', 'read', []]], false],
+            'owner beside everything' => [[['content', 'read', ['Owner']], ['*', '*', []]], false],
+        ];
+    }
+
+    /**
+     * @dataProvider policies
+     */
+    public function testUserInTheHash(array $policies, $expected)
+    {
+        $list = [];
+        foreach ($policies as list($module, $function, $identifiers)) {
+            $limitations = [];
+            foreach ($identifiers as $identifier) {
+                $limitation = $this->createMock(Limitation::class);
+                $limitation->method('getIdentifier')->willReturn($identifier);
+                $limitations[] = $limitation;
+            }
+            $list[] = new Policy(['module' => $module, 'function' => $function, 'limitations' => $limitations]);
+        }
+
+        $parameters = $this->parametersFor([new UserRoleAssignment(['role' => new RoleValue(['id' => 5, 'policies' => $list])])]);
+
+        $this->assertSame($expected ? 14 : null, $parameters['userId'] ?? null);
+        $this->assertSame($expected ? [12] : null, $parameters['userGroupLocationIds'] ?? null);
+        $this->assertSame([5], $parameters['roleIdList']);
+        $this->assertSame([], $parameters['roleLimitationList']);
+    }
+
+    public function testGroupsOfTheUserInTheHash()
+    {
+        $limitation = $this->createMock(Limitation::class);
+        $limitation->method('getIdentifier')->willReturn('Group');
+        $policy = new Policy(['module' => 'content', 'function' => 'read', 'limitations' => [$limitation]]);
+        $assignments = [new UserRoleAssignment(['role' => new RoleValue(['id' => 5, 'policies' => [$policy]])])];
+
+        $parameters = $this->parametersFor($assignments, [45, 12]);
+
+        $this->assertSame(14, $parameters['userId']);
+        $this->assertSame([12, 45], $parameters['userGroupLocationIds']);
+    }
+
+    public function testRoleAssignedTwice()
+    {
+        $role = new RoleValue(['id' => 5, 'policies' => []]);
+        $parameters = $this->parametersFor([
+            new UserRoleAssignment(['role' => $role, 'limitation' => new SubtreeLimitation(['limitationValues' => ['/1/2/']])]),
+            new UserRoleAssignment(['role' => $role, 'limitation' => new SubtreeLimitation(['limitationValues' => ['/1/5/']])]),
+        ]);
+
+        $this->assertSame(['5-Subtree' => ['/1/2/', '/1/5/']], $parameters['roleLimitationList']);
+    }
+
+    private function parametersFor(array $assignments, array $groups = [12])
+    {
+        $user = $this->createMock(APIUser::class);
+        $user->method('getUserId')->willReturn(14);
+        $user->method('getVersionInfo')->willReturn(new VersionInfo(['contentInfo' => new ContentInfo(['id' => 14])]));
+        $locations = [];
+        foreach ($groups as $group) {
+            $locations[] = new Location(['parentLocationId' => $group]);
+        }
+        $locationService = $this->createMock(LocationService::class);
+        $locationService->method('loadLocations')->willReturn($locations);
+        $this->repositoryMock->method('getLocationService')->willReturn($locationService);
+        $this->repositoryMock->method('getCurrentUser')->willReturn($user);
+        $provider = new RoleIdentify($this->repositoryMock);
+        $this->roleServiceMock->expects($this->once())->method('getRoleAssignmentsForUser')->willReturn($assignments);
+        $context = new UserContext();
+        $provider->updateUserContext($context);
+
+        return $context->getParameters();
+    }
+
     private function generateRoleAssignmentMock(array $properties = [])
     {
         return $this
@@ -147,9 +236,10 @@ class RoleIdentifyTest extends TestCase
     private function generateRoleMock(array $properties = [])
     {
         return $this
-            ->getMockBuilder(Role::class)
-            ->setConstructorArgs([$properties])
-            ->getMockForAbstractClass();
+            ->getMockBuilder(RoleValue::class)
+            ->setConstructorArgs([$properties + ['policies' => []]])
+            ->setMethods(null)
+            ->getMock();
     }
 
     private function generateLimitationMock(array $properties = [])
