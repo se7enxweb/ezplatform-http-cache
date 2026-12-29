@@ -24,7 +24,7 @@ class UpdateUrlSlotTest extends AbstractSlotTest
     /**
      * Check if required signal exists due to BC.
      */
-    public static function setUpBeforeClass()
+    public static function setUpBeforeClass(): void
     {
         if (!class_exists(UpdateUrlSignal::class)) {
             self::markTestSkipped('UpdateUrlSignal does not exist');

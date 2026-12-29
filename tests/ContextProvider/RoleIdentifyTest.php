@@ -43,7 +43,7 @@ class RoleIdentifyTest extends TestCase
      */
     private $roleServiceMock;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->repositoryMock = $this

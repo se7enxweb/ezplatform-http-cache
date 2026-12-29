@@ -30,7 +30,7 @@ class VarnishPurgeClientTest extends TestCase
      */
     private $configResolver;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->cacheManager = $this->getMockBuilder(CacheManager::class)
