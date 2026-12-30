@@ -74,3 +74,9 @@ For further reading on tags see [docs/using_tags.md](docs/using_tags.md).
 [ezplatform]: http://github.com/ezsystems/ezplatform
 [ezpublish-kernel]: http://github.com/ezsystems/ezpubish-kernel
 [Varnish-xkey]: https://github.com/varnish/varnish-modules/blob/master/docs/vmod_xkey.rst
+
+## Copyright
+
+Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved.
+
+The copyright notices of the original authors stay valid.
