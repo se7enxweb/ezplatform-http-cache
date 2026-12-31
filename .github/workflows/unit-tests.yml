@@ -26,18 +26,6 @@ jobs:
           repository: se7enxweb/exponential-platform-legacy
           ref: master
           path: project
-      # Until se7enxweb/friendsofsymfony-http-cache 1.4.6.1 is released
-      - uses: actions/checkout@v4
-        with:
-          repository: se7enxweb/FOSHttpCache
-          ref: 64e2963d577b0e2b9b9ff55423d2f1963d60604c
-          path: http-cache
-      # Until se7enxweb/friendsofsymfony-http-cache-bundle 1.3.18 is released
-      - uses: actions/checkout@v4
-        with:
-          repository: se7enxweb/friendsofsymfony-http-cache-bundle
-          ref: beacd952675b5be6dd3eac542310c10ad86a8431
-          path: http-cache-bundle
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
@@ -50,8 +38,6 @@ jobs:
         working-directory: project
         run: |
           composer config -g github-oauth.github.com "${{ github.token }}"
-          composer config repositories.http-cache '{"type": "path", "url": "../http-cache", "options": {"symlink": false, "versions": {"se7enxweb/friendsofsymfony-http-cache": "1.4.6.1"}}}'
-          composer config repositories.http-cache-bundle '{"type": "path", "url": "../http-cache-bundle", "options": {"symlink": false, "versions": {"se7enxweb/friendsofsymfony-http-cache-bundle": "1.3.18"}}}'
           composer config repositories.package '{"type": "path", "url": "../package", "options": {"symlink": false, "versions": {"se7enxweb/ezplatform-http-cache": "0.9.8"}}}'
           composer install --no-interaction --no-progress --no-plugins --no-scripts
           rsync -a --delete --exclude=.git ../package/ vendor/se7enxweb/ezplatform-http-cache/
