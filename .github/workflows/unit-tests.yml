@@ -33,11 +33,12 @@ jobs:
           extensions: gd, curl, intl, xsl, xml, mbstring, ctype, iconv, zip, fileinfo, pdo_mysql, mysqli, pdo_sqlite, sqlite3
           ini-values: memory_limit=-1, date.timezone=UTC
           tools: composer:v2, phpunit:8.5
-      # The packages of the project, with this checkout in the place of the released package
+      # The packages of the project, with this checkout as the next release of the package
       - name: Install
         working-directory: project
         run: |
           composer config -g github-oauth.github.com "${{ github.token }}"
+          composer config repositories.package '{"type": "path", "url": "../package", "options": {"symlink": false, "versions": {"se7enxweb/ezplatform-http-cache": "0.9.8"}}}'
           composer install --no-interaction --no-progress --no-plugins --no-scripts
           rsync -a --delete --exclude=.git ../package/ vendor/se7enxweb/ezplatform-http-cache/
           composer dump-autoload --no-plugins --no-scripts
