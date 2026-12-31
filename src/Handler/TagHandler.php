@@ -42,6 +42,18 @@ class TagHandler extends FOSTagHandler implements ContentTagInterface
         $this->addTags(['ez-all']);
     }
 
+    /**
+     * {@inheritdoc}
+     *
+     * The tag "ez-all" is on every response.
+     */
+    public function clearTags()
+    {
+        parent::clearTags();
+
+        return $this->addTags(['ez-all']);
+    }
+
     public function invalidateTags(array $tags)
     {
         $this->purge($tags);
